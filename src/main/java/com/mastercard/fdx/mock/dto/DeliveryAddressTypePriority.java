@@ -4,17 +4,16 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+/** FDX v6.5 {@code DeliveryAddressType}, with an internal display priority. */
 @Slf4j
 @Getter
 @AllArgsConstructor
 public enum DeliveryAddressTypePriority {
 
 	MAILING(1, "MAILING"),
-	MAIN(2, "MAIN"),
-	STATEMENT(3, "STATEMENT"),
-	PREVIOUS(4, "PREVIOUS"),
-	BUSINESS(5, "BUSINESS"),
-	HOME(6, "HOME");
+	BUSINESS(2, "BUSINESS"),
+	HOME(3, "HOME"),
+	DELIVERY(4, "DELIVERY");
 	
 	private int priority;
 	private String type;

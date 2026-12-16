@@ -3,16 +3,15 @@ package com.mastercard.fdx.mock.controller;
 import com.mastercard.fdx.mock.dto.AccountConsentResponse;
 import com.mastercard.fdx.mock.entity.AccountConsent;
 import com.mastercard.fdx.mock.dto.AccountListResponsePojo;
-import com.mastercard.fdx.mock.dto.Accounts;
-import com.mastercard.fdx.mock.dto.Page;
 import com.mastercard.fdx.mock.service.AccountConsentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/consent")
@@ -29,18 +28,19 @@ public class AccountConsentController {
 	 * @return
 	 */
 	@GetMapping("/accounts")
-	public ResponseEntity<List<Accounts>> getAccountsByUserId(@RequestParam String userId,
+	public ResponseEntity<List<Map<String, Object>>> getAccountsByUserId(@RequestParam String userId,
 															  @RequestHeader(value = "Authorization") String authorization){
 		
 		List<AccountListResponsePojo> list = accountConsentService.getAccountsByUserId(userId);
-		Page page = new Page();
-		page.setTotal(list.size());
-		Accounts accounts = new Accounts();
-		accounts.setAccounts(list);
-		accounts.setPage(page);
-		List<Accounts> responseList= new ArrayList<>();
-		responseList.add(accounts);
-		return new ResponseEntity<>(responseList,HttpStatus.OK);
+		// Internal consent-UI contract keeps its legacy shape; FDX v6.5 paging (totalElements) applies only to /fdx/v6.
+		Map<String, Object> page = new LinkedHashMap<>();
+		page.put("nextOffset", null);
+		page.put("total", list.size());
+		Map<String, Object> accounts = new LinkedHashMap<>();
+		accounts.put("page", page);
+		accounts.put("links", null);
+		accounts.put("accounts", list);
+		return new ResponseEntity<>(List.of(accounts), HttpStatus.OK);
 		
 	}
 

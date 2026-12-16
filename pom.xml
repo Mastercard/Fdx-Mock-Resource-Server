@@ -5,6 +5,17 @@
   <version>0.0.1-SNAPSHOT</version>
   <name>fdx-mock-resource-server</name>
   <description>FDX Mock Resource Server</description>
+  <organization>
+    <name>Mastercard</name>
+    <url>https://www.mastercard.com</url>
+  </organization>
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
 
   	<parent>
 		<groupId>org.springframework.boot</groupId>
@@ -17,8 +28,8 @@
 		<java.version>17</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
-		<sonar.coverage.jacoco.xmlReportPaths>jacoco-reports/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
-		<jacoco.plugin.version>0.8.8</jacoco.plugin.version>
+		<sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<jacoco.plugin.version>0.8.12</jacoco.plugin.version>
 	</properties>
 
 	<dependencies>
@@ -55,22 +66,15 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-ui</artifactId>
-			<version>1.7.0</version>
-		</dependency>
-
-		<dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.26</version>
+            <version>1.18.38</version>
             <scope>provided</scope>
         </dependency>
         
         <dependency>
         	<groupId>org.junit.jupiter</groupId>
         	<artifactId>junit-jupiter</artifactId>
-        	<version>5.8.2</version>
     	</dependency>
 
 		<dependency>
@@ -89,13 +93,6 @@
 			<artifactId>oauth2-oidc-sdk</artifactId>
 			<classifier>jdk11</classifier>
 			<version>11.10.1</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.jacoco</groupId>
-			<artifactId>org.jacoco.agent</artifactId>
-			<version>0.8.8</version>
-			<classifier>runtime</classifier>
 		</dependency>
 
 		<!-- Added for entity and dto test coverage -->
@@ -123,7 +120,7 @@
 						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-							<version>1.18.26</version>
+							<version>1.18.38</version>
 						</path>
 
 						<path>
@@ -137,28 +134,22 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<configuration>
-					<systemPropertyVariables>
-						<jacoco-agent.destfile>jacoco-reports/jacoco.exec</jacoco-agent.destfile>
-					</systemPropertyVariables>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.8</version>
+				<version>0.8.12</version>
 				<executions>
+					<!-- On-the-fly agent for tests only: application classes are never instrumented, so
+					     `mvn spring-boot:run` and the packaged jar need no JaCoCo runtime. -->
 					<execution>
-						<id>default-instrument</id>
+						<id>prepare-agent</id>
 						<goals>
-							<goal>instrument</goal>
+							<goal>prepare-agent</goal>
 						</goals>
-					</execution>
-					<execution>
-						<id>default-restore-instrumented-classes</id>
-						<goals>
-							<goal>restore-instrumented-classes</goal>
-						</goals>
+						<configuration>
+							<destFile>jacoco-reports/jacoco.exec</destFile>
+						</configuration>
 					</execution>
 					<execution>
 						<id>report</id>
@@ -186,7 +177,7 @@
 					  <plugin>
 						  <groupId>org.jacoco</groupId>
 						  <artifactId>jacoco-maven-plugin</artifactId>
-						  <version>0.8.8</version>
+						  <version>0.8.12</version>
 						  <executions>
 							  <execution>
 								  <id>prepare-agent</id>

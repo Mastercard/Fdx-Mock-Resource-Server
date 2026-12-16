@@ -13,7 +13,7 @@ import java.util.List;
 
 @Getter
 @Setter
-@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonIgnoreProperties(value = {"errorCode", "errorMessage"}, ignoreUnknown = true)
 public class Transactions extends ErrorPojo implements Serializable {
 
 	@Serial

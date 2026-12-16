@@ -62,10 +62,13 @@ public class AccountConsentService {
 			}
 			accountsFromDB.get().setAccountIds(accountConsent.getAccountIds());
 			accountsFromDB.get().setConsentShareDurationSeconds(accountConsent.getConsentShareDurationSeconds());
+			accountsFromDB.get().setDurationType(accountConsent.getDurationType());
 			AccountConsent response = accountConsentRepository.save(accountsFromDB.get());
 			AccountConsentResponse accountConsentResponse = new AccountConsentResponse();
-			accountConsentResponse.setEndDate(new Timestamp(
-					System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(response.getConsentShareDurationSeconds())));
+			if (!"PERSISTENT".equals(response.getDurationType())) {
+				accountConsentResponse.setEndDate(new Timestamp(
+						System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(response.getConsentShareDurationSeconds())));
+			}
 			accountConsentResponse.setCustomerId(response.getUserId());
 			accountConsentResponse.setConsentId(response.getConsentId());
 			return accountConsentResponse;

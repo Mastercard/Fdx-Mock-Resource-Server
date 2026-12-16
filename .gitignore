@@ -32,3 +32,4 @@ HELP.MD
 /mvnw
 hs_err*.log
 replay_*.log
+jacoco.exec

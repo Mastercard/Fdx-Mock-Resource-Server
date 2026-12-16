@@ -2,7 +2,6 @@
   "accountCategory": "LOAN_ACCOUNT",
   "accountId": "20001",
    "balanceAsOf": "2017-11-05T13:15:30.751Z",
-   "institutionAccountId": "20001",
   "accountType": "LOAN",
   "accountNumberDisplay": "XXXX9979",
   "accountNumber": "34259979",
@@ -15,7 +14,6 @@
     "currencyCode": "USD"
   },
   "interestRate": 4,
-  "loanTerm": 0,
   "totalNumberOfPayments": 0,
   "principalBalance": 133000.35,
    "loanTerm": 30,

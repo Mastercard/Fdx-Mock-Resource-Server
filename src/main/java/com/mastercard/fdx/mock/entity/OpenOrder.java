@@ -2,6 +2,10 @@ package com.mastercard.fdx.mock.entity;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.mastercard.fdx.mock.enums.*;
@@ -22,11 +26,13 @@ public class OpenOrder implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
+	@JsonSerialize(using = ToStringSerializer.class)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_Id")
 	private int orderId;
 	
 	@ManyToOne(cascade=CascadeType.ALL,fetch = FetchType.LAZY)
+	@JsonIgnore
     private InvestmentAccount investmentAccountId;
 
 	private String securityId;
@@ -39,6 +45,7 @@ public class OpenOrder implements Serializable {
 
 	@Enumerated(EnumType.STRING)
 	private OrderType orderType;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
 	private Calendar orderDate;
 	private Double unitPrice;
 	private UnitType unitType;

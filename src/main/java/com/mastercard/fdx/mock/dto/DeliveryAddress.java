@@ -19,4 +19,7 @@ public class DeliveryAddress extends AccountOwnerAddress implements Serializable
 
 	@JsonProperty("type")
 	private DeliveryAddressTypePriority type;
+
+	@JsonProperty("primary")
+	private Boolean primary;
 }

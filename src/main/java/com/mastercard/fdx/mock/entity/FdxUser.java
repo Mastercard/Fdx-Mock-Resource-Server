@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mastercard.fdx.mock.dto.ErrorPojo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -51,6 +52,13 @@ public class FdxUser extends ErrorPojo implements Serializable {
     @Schema(required = true, example = "password")
     @Transient
     private String password;
-    
-    
+
+    /** FDX customer represented by this login (backs GET /fdx/v6/customers/current); seeded, never client-settable. */
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String customerId;
+
+    public FdxUser(int id, String userId, String passwordHash, String password) {
+        this(id, userId, passwordHash, password, null);
+    }
 }

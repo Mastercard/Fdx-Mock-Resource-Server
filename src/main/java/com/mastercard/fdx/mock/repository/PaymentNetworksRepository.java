@@ -13,4 +13,6 @@ public interface PaymentNetworksRepository extends JpaRepository<AccountPaymentN
 
 	@Query("select ad from  AccountPaymentNetwork ad where ad.accountId =?1")
 	List<AccountPaymentNetwork> findByAccountId(String accountId);
+
+	List<AccountPaymentNetwork> findByAccountIdAndPaymentNetworkIdOrderByIdAsc(String accountId, String paymentNetworkId);
 }

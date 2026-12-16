@@ -2,13 +2,13 @@
 	"accountId": "600011",
     "holders": [
         {
-            "customerId": "customer0000010",
+            "customerId": "customer0000009",
+            "type": "CONSUMER",
             "relationship": "SOLE_OWNER",
             "name": {
-                "first": "Chirs",
-                "middle": "Miller",
-                "last": "Wade",
-                "suffix": "IV"
+                "first": "Maya",
+                "middle": "Annie",
+                "last": "Angelou"
             }
         }
     ],
@@ -18,6 +18,7 @@
     "addresses": [
         {
             "type": "HOME",
+            "primary": true,
             "line1": "1850 N Clark St",
             "line2": "no. 103",
             "city": "Chicago",
@@ -29,11 +30,14 @@
     "telephones": [
         {
             "type": "HOME",
+            "network": "LANDLINE",
+            "primary": true,
             "country": "1",
             "number": "3127771926"
         },
         {
-            "type": "CELL",
+            "type": "PERSONAL",
+            "network": "CELLULAR",
             "country": "53",
             "number": "45915607"
         }

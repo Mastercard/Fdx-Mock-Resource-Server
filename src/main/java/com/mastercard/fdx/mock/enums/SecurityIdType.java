@@ -12,6 +12,7 @@ public enum SecurityIdType {
 	ISIN("ISIN"), 
 	ITSA("ITSA"),
 	NASDAQ("NASDAQ"),
+	PROVIDER_CUSTOM("PROVIDER_CUSTOM"),
 	SEDOL("SEDOL"),
 	SICC("SICC"),
 	VALOR("VALOR"),

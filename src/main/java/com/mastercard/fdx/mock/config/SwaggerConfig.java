@@ -27,7 +27,7 @@ public class SwaggerConfig {
 				.description("Fdx Mock Resource Server API reference for developers")
 				.version("1.0.0")
 				.termsOfService("https://mastercard.com")
-				.license(new License().name("Mastercard Product").url("https://mastercard.com")))
+				.license(new License().name("Apache 2.0").url("https://www.apache.org/licenses/LICENSE-2.0")))
 				.addSecurityItem(new SecurityRequirement().addList(API_KEY))
 				.components(new Components().addSecuritySchemes(API_KEY, apiKeySecuritySchema()));
 	}

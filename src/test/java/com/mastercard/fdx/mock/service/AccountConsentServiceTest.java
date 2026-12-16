@@ -88,6 +88,16 @@ class AccountConsentServiceTest {
 		assertNotNull(response);
 		assertEquals(accountConsent.getConsentId(), response.getConsentId());
 	}
+
+	@Test
+	void persistentConsentHasNoBoundedExpiration() {
+		accountConsent.setDurationType("PERSISTENT");
+		when(accountConsentRepository.findAccountsByUserId(any())).thenReturn(accountConsent);
+		when(accountConsentRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		AccountConsentResponse response = accountConsentService.saveConsentAccount(accountConsent);
+		assertNull(response.getEndDate());
+		assertEquals("PERSISTENT", accountConsent.getDurationType());
+	}
 	
 	@Test
 	void testUpdateConsentAccount() {

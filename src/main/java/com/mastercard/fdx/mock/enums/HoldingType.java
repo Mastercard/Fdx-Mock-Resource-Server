@@ -12,6 +12,8 @@ public enum HoldingType {
 	ANNUITY("ANNUITY"),
 	BOND("BOND"),
 	CD("CD"),
+	DEBT("DEBT"),
+	SWEEP("SWEEP"),
 	MUTUAL_FUND("MUTUALFUND"),
 	OPTIONS("OPTIONS"),
 	STOCK("STOCK"),

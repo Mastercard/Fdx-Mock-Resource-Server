@@ -1,6 +1,9 @@
 [
     {
       "bankId": "121000358",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "10001-ach",
+      "status": "ACTIVE",
       "identifier": "7000003223",
       "accountId":"10001",
       "identifierType": "ACCOUNT_NUMBER",
@@ -30,6 +33,9 @@
     },
       {
       "bankId": "121000359",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "20001-ach",
+      "status": "ACTIVE",
       "identifier": "34259979",
       "accountId":"20001",
       "identifierType": "ACCOUNT_NUMBER",
@@ -59,6 +65,9 @@
     },
     {
       "bankId": "121000359",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "3746272-ach",
+      "status": "ACTIVE",
       "identifier": "4623054403",
       "accountId":"3746272",
       "identifierType": "ACCOUNT_NUMBER",
@@ -88,6 +97,9 @@
     },
     {
       "bankId": "121000359",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "5326884-ach",
+      "status": "ACTIVE",
       "identifier": "00008000461791",
       "accountId":"5326884",
       "identifierType": "ACCOUNT_NUMBER",
@@ -114,5 +126,72 @@
           }
         }
       }
+    },
+    {
+      "bankId": "121000358",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "10001-tok",
+      "status": "ACTIVE",
+      "identifier": "tok-7f3a9c21e4b0",
+      "accountId":"10001",
+      "identifierType": "TOKENIZED_ACCOUNT_NUMBER",
+      "type": "US_ACH",
+      "transferIn": true,
+      "transferOut": true,
+      "transferLimits": {
+        "out": {
+          "day": {
+            "resetsOn": "2026-11-17T00:00:00.000Z",
+            "transferMaxAmount": 10000,
+            "transferRemainingAmount": 10000
+          }
+        },
+        "in": {
+          "day": {
+            "resetsOn": "2026-11-17T00:00:00.000Z",
+            "transferMaxAmount": 25000,
+            "transferRemainingAmount": 25000
+          }
+        }
+      }
+    },
+    {
+      "bankId": "121000358",
+      "bankIdType": "US_ABA_NUMBER",
+      "paymentNetworkId": "10001-tok",
+      "status": "ACTIVE",
+      "identifier": "tok-7f3a9c21e4b0",
+      "accountId":"10001",
+      "identifierType": "TOKENIZED_ACCOUNT_NUMBER",
+      "type": "US_RTP",
+      "transferIn": true,
+      "transferOut": true,
+      "supportsRequestForPayment": true,
+      "transferLimits": {
+        "out": {
+          "transaction": {
+            "transferMaxAmount": 1000000,
+            "transferRemainingAmount": 1000000
+          }
+        },
+        "in": {
+          "transaction": {
+            "transferMaxAmount": 1000000,
+            "transferRemainingAmount": 1000000
+          }
+        }
+      }
+    },
+    {
+      "bankId": "BOFAUS3N",
+      "bankIdType": "BIC",
+      "paymentNetworkId": "10001-swift",
+      "status": "ACTIVE",
+      "identifier": "US64SVBKUS6S3300958879",
+      "accountId":"10001",
+      "identifierType": "IBAN",
+      "type": "SWIFT_WIRE",
+      "transferIn": true,
+      "transferOut": false
     }
   ]

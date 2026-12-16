@@ -1,10 +1,164 @@
 {
 	"info": {
 		"_postman_id": "0e4e62b7-39b5-4151-b484-450c6912a5c3",
-		"name": "fdx6.0-mock-resource-server",
+		"name": "fdx6.5-mock-resource-server",
+		"description": "Supported FDX v6.5 account resources at /fdx/v6. Set authorize_token to a freshly issued customer access token. Default resultType=lightweight; details includes stored subtypes. Pagination default 10, max 100; follow nextPageKey/links.next. Date filters are inclusive YYYY-MM-DD pairs; deprecated account date parameters are validated but do not filter accounts. Payment-network pagination is deprecated. Statement downloads require a compatible application/pdf Accept header. Public requests automatically receive a UUID interaction ID.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"exec": [
+					"if (pm.request.url.toString().includes('/fdx/v6/')) {",
+					"    pm.request.headers.upsert({ key: 'x-fapi-interaction-id', value: pm.variables.replaceIn('{{$guid}}') });",
+					"    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authorize_token') });",
+					"} else if (pm.request.url.toString().includes('/user')) {",
+					"    pm.request.headers.upsert({ key: 'Authorization', value: pm.variables.get('consent_auth_token') });",
+					"}",
+					"if (pm.info.requestName.endsWith('SaveUser')) {",
+					"    pm.environment.set('collectionUserId', 'postman-' + pm.variables.replaceIn('{{$guid}}'));",
+					"}"
+				],
+				"type": "text/javascript"
+			}
+		},
+			{
+				"listen": "test",
+				"script": {
+					"type": "text/javascript",
+					"exec": [
+						"const url = pm.request.url.toString();",
+						"if (url.includes('/fdx/v6/')) {",
+						"    const isRevocation = pm.request.method === 'PUT' && /\\/revocation(?:\\?|$)/.test(url);",
+						"    const expected = pm.info.requestName.endsWith('Incomplete deprecated accounts date pair is rejected') ? 400 : isRevocation ? 204 : 200;",
+						"    pm.test('FDX response status', () => isRevocation ? pm.expect(pm.response.code).to.be.oneOf([204, 409]) : pm.response.to.have.status(expected));",
+						"    pm.test('Interaction ID echoed', () => pm.expect(pm.response.headers.get('x-fapi-interaction-id')).to.equal(pm.request.headers.get('x-fapi-interaction-id')));",
+						"    if (isRevocation) pm.test('Revocation: 204 without body, or 409 when already revoked', () => { if (pm.response.code === 409) pm.expect(pm.response.json().code).to.equal('409'); else pm.expect(pm.response.text()).to.equal(''); });",
+						"    else if (expected === 400) pm.test('Date pair error', () => pm.expect(pm.response.json().code).to.equal('703'));",
+						"    else if (url.match(/\\/statements\\/[\\w-]+(?:\\?|$)/)) pm.test('PDF payload', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.text().slice(0, 5)).to.equal('%PDF-'); });",
+						"    else pm.test('JSON payload', () => { const body = pm.response.json(); pm.expect(body).to.be.an('object'); if (body.page) pm.expect(body.page.totalElements).to.be.a('number'); });",
+						"    if (expected === 200 && /\\/contact(?:\\?|$)/.test(url)) {",
+						"        const contact = pm.response.json();",
+						"        pm.test('Contact telephones use v6.5 purpose and network', () => (contact.telephones || []).forEach(t => { pm.expect(['BOTH', 'BUSINESS', 'FAX', 'HOME', 'PERSONAL']).to.include(t.type); if (t.network) pm.expect(['CELLULAR', 'LANDLINE', 'PAGER', 'SATELLITE', 'VOIP']).to.include(t.network); }));",
+						"        pm.test('Contact address types are v6.5 values', () => (contact.addresses || []).forEach(a => pm.expect(['BUSINESS', 'DELIVERY', 'HOME', 'MAILING']).to.include(a.type)));",
+						"        pm.test('Contact holders have type and relationship', () => (contact.holders || []).forEach(h => { pm.expect(['BUSINESS', 'CONSUMER']).to.include(h.type); pm.expect(h.relationship).to.be.a('string'); }));",
+						"    }",
+						"    if (expected === 200 && /\\/fdx\\/v6\\/customers(?:\\/|\\?|$)/.test(url)) {",
+						"        const body = pm.response.json();",
+						"        const customers = body.customers || [body];",
+						"        pm.test('Customers carry customerId and account relationships', () => { pm.expect(customers).to.not.be.empty; customers.forEach(c => { pm.expect(c.customerId).to.be.a('string'); pm.expect(c.accounts).to.be.an('array'); c.accounts.forEach(a => { pm.expect(a.accountId).to.be.a('string'); pm.expect(a.relationship).to.be.a('string'); }); }); });",
+						"    }",
+						"}",
+						"if (pm.info.requestName.endsWith('Register Consent') && pm.response.code === 200) pm.environment.set('internalConsentId', pm.response.json().consentId);"
+					]
+				}
+			}
+	],
 	"item": [
+		{
+			"name": "FDX v6.5 contract examples",
+			"item": [
+				{
+					"name": "Lightweight consented account search",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts?accountIds=10001,20001&resultType=lightweight&limit=1",
+						"description": "Only descriptor fields. The account filter is intersected with token consent. Follow the returned next link without changing filters."
+					},
+					"response": [{
+						"name": "Lightweight first page",
+						"status": "OK", "code": 200,
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": "{\"page\":{\"totalElements\":2,\"nextOffset\":\"1\",\"nextPageKey\":\"MQ\"},\"links\":{\"next\":{\"href\":\"/fdx/v6/accounts?accountIds=10001%2C20001&resultType=lightweight&pageKey=MQ&limit=1\"}},\"accounts\":[{\"accountCategory\":\"DEPOSIT_ACCOUNT\",\"accountId\":\"10001\",\"accountType\":\"CHECKING\",\"status\":\"OPEN\",\"nickname\":\"My Checking Acc XXXX3223\",\"accountNumberDisplay\":\"3223\"}]}"
+					}]
+				},
+				{
+					"name": "Detailed accounts including subtype fields",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts?accountIds=20001&resultType=details",
+						"description": "Full stored loan fields, not a balance-only projection. Dates and timestamps use different ISO 8601 formats."
+					},
+					"response": [{
+						"name": "Loan detail fields",
+						"status": "OK", "code": 200,
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": "{\"page\":{\"totalElements\":1},\"accounts\":[{\"accountCategory\":\"LOAN_ACCOUNT\",\"accountId\":\"20001\",\"accountType\":\"LOAN\",\"status\":\"OPEN\",\"balanceAsOf\":\"2017-11-05T13:15:30.751Z\",\"principalBalance\":133000.35,\"loanTerm\":30,\"totalNumberOfPayments\":0,\"nextPaymentDate\":\"2017-12-01\",\"nextPaymentAmount\":2333.32}]}"
+					}]
+				},
+				{
+					"name": "Inclusive transaction date filter",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts/10001/transactions?startDate=2019-02-26&endDate=2019-02-26&limit=1"
+					},
+					"response": []
+				},
+				{
+					"name": "Investment transaction enums and category",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts/3746272/transactions?startDate=2020-10-31&endDate=2020-10-31"
+					},
+					"response": [{
+						"name": "Investment subtype example",
+						"status": "OK", "code": 200,
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": "{\"page\":{\"totalElements\":1},\"transactions\":[{\"accountCategory\":\"INVESTMENT_ACCOUNT\",\"accountId\":\"3746272\",\"transactionId\":\"000000000000016\",\"transactionType\":\"DIVIDENDREINVEST\",\"category\":\"Dividend\",\"postedTimestamp\":\"2020-10-31T05:00:00.000Z\",\"amount\":-151.66,\"securityId\":\"UIITX\",\"securityIdType\":\"CUSIP\",\"securityType\":\"OTHER\",\"units\":14.254}]}"
+					}]
+				},
+				{
+					"name": "Payment-network filters",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts/10001/payment-networks?bankIdType=US_ABA_NUMBER&paymentNetworkTypes=US_ACH&identifierTypes=ACCOUNT_NUMBER"
+					},
+					"response": []
+				},
+				{
+					"name": "Statement metadata and PDF link",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts/10001/statements",
+						"description": "Metadata contains links with action GET and types [application/pdf]. Follow the statement link with Accept: application/pdf."
+					},
+					"response": []
+				},
+				{
+					"name": "Statement PDF",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{authorize_token}}"},
+							{"key": "Accept", "value": "application/pdf"}
+						],
+						"url": "http://{{host}}/fdx/v6/accounts/10001/statements/40004"
+					},
+					"response": []
+				},
+				{
+					"name": "Incomplete deprecated accounts date pair is rejected",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{authorize_token}}"}],
+						"url": "http://{{host}}/fdx/v6/accounts?startDate=2025-01-01"
+					},
+					"response": [{
+						"name": "Standard FDX error",
+						"status": "Bad Request", "code": 400,
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": "{\"code\":\"703\",\"message\":\"startDate and endDate must be provided together\"}"
+					}]
+				}
+			]
+		},
 		{
 			"name": "fdxuser",
 			"item": [
@@ -95,6 +249,86 @@
 							"response": []
 						},
 						{
+							"name": "Get Customers",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/customers",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"customers"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Current Customer",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/customers/current",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"customers",
+										"current"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Customer by customerId",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/customers/customer0000002",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"customers",
+										"customer0000002"
+									]
+								}
+							},
+							"response": []
+						},
+						{
 							"name": "Get Payment Networks Details",
 							"request": {
 								"method": "GET",
@@ -117,6 +351,104 @@
 										"accounts",
 										"{{deposit_acc_1}}",
 										"payment-networks"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Payment Network by paymentNetworkId",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/accounts/{{deposit_acc_1}}/payment-networks/10001-tok",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"accounts",
+										"{{deposit_acc_1}}",
+										"payment-networks",
+										"10001-tok"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Revoke Payment Network identifier (repeat revocation is rejected with 409)",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\"reason\": \"SECURITY_EVENT\", \"initiator\": \"DATA_RECIPIENT\"}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/accounts/{{deposit_acc_1}}/payment-networks/10001-tok/revocation",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"accounts",
+										"{{deposit_acc_1}}",
+										"payment-networks",
+										"10001-tok",
+										"revocation"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Payment Network lifecycle events",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authorize_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "http://{{host}}/fdx/v6/accounts/{{deposit_acc_1}}/payment-networks/10001-tok/revocation",
+									"protocol": "http",
+									"host": [
+										"{{host}}"
+									],
+									"path": [
+										"fdx",
+										"v6",
+										"accounts",
+										"{{deposit_acc_1}}",
+										"payment-networks",
+										"10001-tok",
+										"revocation"
 									]
 								}
 							},
@@ -707,14 +1039,14 @@
 							}
 						},
 						"url": {
-							"raw": "http://{{host}}/consent/c342efa2-ada6-4b98-b73b-57f708d7a63f",
+							"raw": "http://{{host}}/consent/{{internalConsentId}}",
 							"protocol": "http",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"consent",
-								"c342efa2-ada6-4b98-b73b-57f708d7a63f"
+								"{{internalConsentId}}"
 							]
 						}
 					},
@@ -744,14 +1076,14 @@
 							}
 						},
 						"url": {
-							"raw": "http://{{host}}/consent/c342efa2-ada6-4b98-b73b-57f708d7a63f",
+							"raw": "http://{{host}}/consent/{{internalConsentId}}",
 							"protocol": "http",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"consent",
-								"c342efa2-ada6-4b98-b73b-57f708d7a63f"
+								"{{internalConsentId}}"
 							]
 						}
 					},
@@ -769,7 +1101,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"userId\":\"fdxuser\",\r\n    \"password\":\"test\"\r\n}",
+							"raw": "{\r\n    \"userId\":\"{{collectionUserId}}\",\r\n    \"password\":\"test\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -795,41 +1127,20 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://{{host}}/user/getUser/fdxuser",
+							"raw": "http://{{host}}/user/{{collectionUserId}}",
 							"protocol": "http",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"user",
-								"getUser",
-								"fdxuser"
+								"{{collectionUserId}}"
 							]
 						}
 					},
 					"response": []
 				}
 			]
-		}
-	],
-	"event": [
-		{
-			"listen": "prerequest",
-			"script": {
-				"type": "text/javascript",
-				"exec": [
-					""
-				]
-			}
-		},
-		{
-			"listen": "test",
-			"script": {
-				"type": "text/javascript",
-				"exec": [
-					""
-				]
-			}
 		}
 	],
 	"variable": [

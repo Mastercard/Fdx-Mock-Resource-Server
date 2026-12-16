@@ -92,6 +92,8 @@ public class DataLoader {
                 profile3Created(depositAccountsRepository, loanAccountsRepository,
                 		 consentRepository, fdxUserRepository, mapper);
 
+                profileOtpCreated(consentRepository, fdxUserRepository);
+
 
                 log.info("All Profile and account data saved successfully");
             } catch (Exception e){
@@ -110,7 +112,7 @@ public class DataLoader {
                                 FdxUserRepository fdxUserRepository, ObjectMapper mapper,StatementRepository statementRepository)
             throws IOException {
         // 1. Create user
-        FdxUser fdxUser = new FdxUser(0, "fdxuser", CommonUtilities.encrypthash(pwd),null);
+        FdxUser fdxUser = new FdxUser(0, "fdxuser", CommonUtilities.encrypthash(pwd), null, "customer0000002");
         fdxUser = fdxUserRepository.save(fdxUser);
 
         //2. saving account for profile of fdxuser...
@@ -185,7 +187,7 @@ public class DataLoader {
                                  FdxUserRepository fdxUserRepository, ObjectMapper mapper)
             throws JsonProcessingException, JsonMappingException {
         // 1. Create user
-        FdxUser fdxUser = new FdxUser(0, "fdxuser1", CommonUtilities.encrypthash(pwd),null);
+        FdxUser fdxUser = new FdxUser(0, "fdxuser1", CommonUtilities.encrypthash(pwd), null, "customer0000006");
         fdxUserRepository.save(fdxUser);
 
         //2. saving account for profile of fdxuser1...
@@ -233,7 +235,7 @@ public class DataLoader {
                                  FdxUserRepository fdxUserRepository, ObjectMapper mapper)
             throws JsonProcessingException, JsonMappingException {
         // 1. Create user
-        FdxUser fdxUser = new FdxUser(0, "fdxuser2", CommonUtilities.encrypthash(pwd),null);
+        FdxUser fdxUser = new FdxUser(0, "fdxuser2", CommonUtilities.encrypthash(pwd), null, "customer0000009");
         fdxUserRepository.save(fdxUser);
 
         //2. saving account for profile of fdxuser1...
@@ -266,7 +268,6 @@ public class DataLoader {
     private void profile3Created(DepositAccountsRepository depositAccountsRepository,
 			LoanAccountsRepository loanAccountsRepository, AccountConsentRepository consentRepository,
 			FdxUserRepository fdxUserRepository, ObjectMapper mapper) throws JsonMappingException, JsonProcessingException {
-    	
     	 // 1. Create user
         FdxUser fdxUser = new FdxUser(0, "fdxuser3", CommonUtilities.encrypthash(pwd),null);
         fdxUserRepository.save(fdxUser);
@@ -283,4 +284,19 @@ public class DataLoader {
 
     	
 	}
+
+    /**
+     * Maps the local demo OTP user (fdxotpuser) to the same seeded accounts as fdxuser so the
+     * consent screen lists accounts after OTP sign-in. Reuses existing account records; adds no new data.
+     */
+    private void profileOtpCreated(AccountConsentRepository consentRepository, FdxUserRepository fdxUserRepository) {
+        FdxUser fdxUser = new FdxUser(0, "fdxotpuser", CommonUtilities.encrypthash(pwd), null, "customer0000002");
+        fdxUserRepository.save(fdxUser);
+
+        AccountConsent accountConsent = new AccountConsent(0, "fdxotpuser",
+                Arrays.asList("10001", "20001", "3746272", "5326884"), null, 0, "");
+        consentRepository.save(accountConsent);
+
+        log.info("Profile OTP (fdxotpuser) save successfully");
+    }
 }

@@ -3,6 +3,7 @@
     "holders": [
         {
             "customerId": "customer0000001",
+            "type": "CONSUMER",
             "relationship": "SECONDARY",
             "name": {
                 "first": "Ernest",
@@ -13,6 +14,15 @@
         },
         {
             "customerId": "customer0000002",
+            "dateOfBirth": "1978-04-04",
+            "customerStartDate": "2015-06-01",
+            "lastActivityDate": "2026-11-01",
+            "taxId": "000-00-0002",
+            "taxIdCountry": "US",
+            "emails": ["maya.angelou@domain.tld"],
+            "addresses": [{"type": "HOME", "primary": true, "line1": "2014 N Main St", "city": "San Francisco", "region": "CA", "postalCode": "94105", "country": "US"}],
+            "telephones": [{"type": "PERSONAL", "network": "CELLULAR", "primary": true, "country": "1", "number": "4155550123"}],
+            "type": "CONSUMER",
             "relationship": "PRIMARY_JOINT",
             "name": {
                 "first": "Maya",
@@ -28,6 +38,7 @@
     "addresses": [
         {
             "type": "HOME",
+            "primary": true,
             "line1": "1850 N Clark St",
             "line2": "no. 103",
             "city": "Chicago",
@@ -47,16 +58,20 @@
     "telephones": [
         {
             "type": "HOME",
+            "network": "LANDLINE",
+            "primary": true,
             "country": "1",
             "number": "3127771926"
         },
         {
-            "type": "CELL",
+            "type": "PERSONAL",
+            "network": "CELLULAR",
             "country": "53",
             "number": "45915607"
         },
         {
             "type": "HOME",
+            "network": "LANDLINE",
             "country": "1",
             "number": "4157771926"
         }

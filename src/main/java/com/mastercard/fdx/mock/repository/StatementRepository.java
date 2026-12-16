@@ -13,8 +13,8 @@ public interface StatementRepository extends JpaRepository<Statement, Integer>{
 
 	@Query("select ad from  Statement ad where ad.accountId =?1")
 	List<Statement> findStatementByAccountId(String accountId);
-	
-	@Query("select ad from  Statement ad where ad.statementId =?1")
-	Statement findStatementByStatementId(String statementId);
+
+	@Query("select ad from Statement ad where ad.accountId =?1 and ad.statementId =?2")
+	Statement findStatementByAccountIdAndStatementId(String accountId, String statementId);
 
 }

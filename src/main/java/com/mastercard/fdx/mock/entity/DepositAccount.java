@@ -1,6 +1,7 @@
 package com.mastercard.fdx.mock.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import jakarta.persistence.Entity;
@@ -24,6 +25,7 @@ public class DepositAccount extends AccountDescriptor{
 	private Double annualPercentageYield;
 	private Double interestYtd;
 	private int term;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
 	private Date maturityDate;
 	
 	

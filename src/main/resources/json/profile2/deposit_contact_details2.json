@@ -3,6 +3,7 @@
     "holders": [
         {
             "customerId": "customer0000008",
+            "type": "CONSUMER",
             "relationship": "SECONDARY",
             "name": {
                 "first": "Chirs",
@@ -13,6 +14,9 @@
         },
         {
             "customerId": "customer0000009",
+            "dateOfBirth": "1978-04-04",
+            "customerStartDate": "2015-06-01",
+            "type": "CONSUMER",
             "relationship": "PRIMARY_JOINT",
             "name": {
                 "first": "Maya",
@@ -28,6 +32,7 @@
     "addresses": [
         {
             "type": "HOME",
+            "primary": true,
             "line1": "1850 N Clark St",
             "line2": "no. 103",
             "city": "Chicago",
@@ -47,16 +52,20 @@
     "telephones": [
         {
             "type": "HOME",
+            "network": "LANDLINE",
+            "primary": true,
             "country": "1",
             "number": "3127771926"
         },
         {
-            "type": "CELL",
+            "type": "PERSONAL",
+            "network": "CELLULAR",
             "country": "53",
             "number": "45915607"
         },
         {
             "type": "HOME",
+            "network": "LANDLINE",
             "country": "1",
             "number": "4157771926"
         }

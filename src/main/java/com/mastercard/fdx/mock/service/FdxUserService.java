@@ -36,6 +36,7 @@ public class FdxUserService {
 	            return new ResponseEntity<>(fdxUser2,HttpStatus.CONFLICT);
 	        }
 		fdxUser.setPasswordHash(CommonUtilities.encrypthash(fdxUser.getPassword()));
+		fdxUser.setCustomerId(null);
 		return new ResponseEntity<>(fdxUserRepository.save(fdxUser),HttpStatus.OK);
 	}
 }

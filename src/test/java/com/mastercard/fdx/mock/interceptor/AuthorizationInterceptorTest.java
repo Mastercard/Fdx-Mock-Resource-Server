@@ -73,6 +73,9 @@ class AuthorizationInterceptorTest {
 	RemoteJWKSSetHelper remoteJWKSSetHelper;
 
 	@Mock
+	com.mastercard.fdx.mock.service.ConsentStatusClient consentStatusClient;
+
+	@Mock
 	private Object handler;
 
 	@BeforeEach
@@ -95,7 +98,7 @@ class AuthorizationInterceptorTest {
 	}
 
 	@Test
-	void doFilterForValidUrl() throws MalformedURLException, KeySourceException, JSONException {
+	void doFilterForValidUrl() throws Exception {
 		List<JWK> jwks = new ArrayList<>();
 		JWK dhJwk = JwksUtil.generateRSAJwk("DHJWK-ID", KeyUse.SIGNATURE, JWSAlgorithm.PS256);
 		jwks.add(dhJwk);
@@ -109,6 +112,10 @@ class AuthorizationInterceptorTest {
 		when(request.getHeader(HttpHeaders.AUTHORIZATION)).thenReturn("Bearer " + generateSignedDataholderAccessToken(dhJwk, VALID_DATAHOLDER_ISSUER, VALID_TEST_CONSENT_ID, DEFAULT_ACCESS_DURATION));
 		when(request.getMethod()).thenReturn("GET");
 		when(request.getRequestURI()).thenReturn(VALID_URL);
+		when(consentStatusClient.requireActiveConsent(anyString(), anyString())).thenReturn(
+				new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+						"{\"resources\":[{\"resourceType\":\"ACCOUNT\",\"resourceId\":\"10001\","
+								+ "\"dataClusters\":[\"ACCOUNT_BASIC\"]}]}"));
 		assertTrue(interceptor.preHandle(request, response, handler));
 	}
 
@@ -182,9 +189,10 @@ class AuthorizationInterceptorTest {
 		authHeaderJson.put("iss", dhIssuer);
 		authHeaderJson.put("aud", "DUMMY_CLIENT_ID");
 		authHeaderJson.put("sub", "DUMMY_CLIENT_ID");
-		authHeaderJson.put("consent_id", consentId);
+		authHeaderJson.put("fdxConsentId", consentId);
+		authHeaderJson.put("account_id", new org.json.JSONArray(List.of("10001")));
 		authHeaderJson.put("sharing_expires_at", exp);
-		authHeaderJson.put("scope", FDX_VALID_SCOPES);
+		authHeaderJson.put("scope", new org.json.JSONArray(List.of(FDX_VALID_SCOPES)));
 		return JwksUtil.sign(dhJwk, authHeaderJson.toString());
 	}
 

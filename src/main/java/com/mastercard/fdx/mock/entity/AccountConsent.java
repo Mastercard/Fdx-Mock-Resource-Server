@@ -36,6 +36,13 @@ public class AccountConsent extends ErrorPojo{
 	private List<String> accountIds;
 	
 	private long consentShareDurationSeconds;
+
+	private String durationType;
 	
 	private String consentId;
+
+	public AccountConsent(int id, String userId, List<String> allAccountIds, List<String> accountIds,
+						  long consentShareDurationSeconds, String consentId) {
+		this(id, userId, allAccountIds, accountIds, consentShareDurationSeconds, null, consentId);
+	}
 }

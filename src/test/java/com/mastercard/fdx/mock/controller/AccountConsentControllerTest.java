@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.ArrayList;
@@ -61,6 +62,21 @@ class AccountConsentControllerTest {
 		list.add(accountListResponsePojo);
 		when(accountConsentService.getAccountsByUserId(any())).thenReturn(list);
 		mockMvc.perform(get("/consent/accounts?userId=fdxuser").headers(headers)).andExpect(status().isOk());
+	}
+
+	@Test
+	void consentAccountsKeepLegacyInternalShape() throws Exception {
+		AccountListResponsePojo descriptor = new AccountListResponsePojo("DEPOSIT_ACCOUNT", "10001", "CHECKING",
+				"nick", "OPEN", new java.util.Date(1607321175649L), null, null, null, null,
+				new java.util.Date(1420070400000L), null, 1.0, null, null, null);
+		when(accountConsentService.getAccountsByUserId(any())).thenReturn(List.of(descriptor));
+		mockMvc.perform(get("/consent/accounts?userId=fdxuser").headers(headers)).andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].page.total").value(1))
+				.andExpect(jsonPath("$[0].page.totalElements").doesNotExist())
+				.andExpect(jsonPath("$[0].accounts[0].accountId").value("10001"))
+				.andExpect(jsonPath("$[0].accounts[0].nickname").value("nick"))
+				.andExpect(jsonPath("$[0].accounts[0].balanceAsOf").value(1607321175649L))
+				.andExpect(jsonPath("$[0].accounts[0].accountOpenDate").value(1420070400000L));
 	}
 	
 

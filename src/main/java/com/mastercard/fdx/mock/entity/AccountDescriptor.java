@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mastercard.fdx.mock.dto.ErrorPojo;
+import com.mastercard.fdx.mock.dto.Currency;
 import com.mastercard.fdx.mock.enums.BalanceType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -16,7 +18,7 @@ import java.util.Date;
 
 @Getter
 @Setter
-@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonIgnoreProperties(value = {"errorCode", "errorMessage"}, ignoreUnknown = true)
 @Entity
 @Table(name = "mock_accounts")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -38,24 +40,33 @@ public class AccountDescriptor extends ErrorPojo{
 	private String accountType;
 	private String nickname;
 	private String status;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
 	private Date balanceAsOf;
 	private String accountNumber;
 	private String accountNumberDisplay;
 	private String productName;
 	private String description;
+
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
 	private Date accountOpenDate;
+
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
 	private Date accountCloseDate;
 	private String parentAccountId;
+	@Embedded
+	private Currency currency;
 	private String lineOfBusiness;
 	private String routingTransitNumber;
 	private BalanceType balanceType;
 	private Double interestRate;
 	private String interestRateType;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
 	private Calendar interestRateAsOf;
 	private Boolean transferIn;
 	private Boolean transferOut;
 	private String billPayStatus;
 	private String micrNumber;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
 	private Calendar lastActivityDate;
 	private String rewardProgramId;
 	private Boolean transactionsIncluded;

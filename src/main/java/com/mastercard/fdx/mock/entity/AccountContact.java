@@ -22,7 +22,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "mock_contacts")
-@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonIgnoreProperties(value = {"errorCode", "errorMessage", "accountId"}, ignoreUnknown = true, allowSetters = true)
 @JsonInclude(Include.NON_NULL)
 @Inheritance(strategy = InheritanceType.JOINED)
 public class AccountContact extends ErrorPojo implements Serializable {

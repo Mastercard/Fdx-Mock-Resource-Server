@@ -42,7 +42,13 @@ class FdxUserServiceTest {
 	void testSaveUser() {
 		when(fdxUserRepository.findByUserId(any())).thenReturn(null);
 		when(fdxUserRepository.save(any())).thenReturn(new FdxUser(2, "test1", "testpwd1", "testpwd1"));
-		ResponseEntity<FdxUser> response = fdxUserService.saveUser(new FdxUser(2, "test1", "testpwd1", "testpwd1"));
+		FdxUser request = new FdxUser(2, "test1", "testpwd1", "testpwd1", "customer0000002");
+		ResponseEntity<FdxUser> response = fdxUserService.saveUser(request);
+		org.junit.jupiter.api.Assertions.assertNull(request.getCustomerId(), "clients must not be able to pick a customer");
+		org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> org.junit.jupiter.api.Assertions.assertNull(
+				new com.fasterxml.jackson.databind.ObjectMapper().readValue(
+						"{\"userId\":\"u\",\"password\":\"p\",\"customerId\":\"customer0000002\"}", FdxUser.class)
+						.getCustomerId(), "customerId is read-only in the /user API"));
 		assertEquals(HttpStatus.OK, response.getStatusCode());
 		assertEquals("test1", response.getBody().getUserId());
 	}

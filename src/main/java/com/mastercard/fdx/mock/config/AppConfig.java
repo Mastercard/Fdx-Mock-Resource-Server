@@ -1,6 +1,7 @@
 package com.mastercard.fdx.mock.config;
 
 import com.mastercard.fdx.mock.interceptor.AuthorizationInterceptor;
+import com.mastercard.fdx.mock.interceptor.FdxApiInteractionIdInterceptor;
 import com.mastercard.fdx.mock.interceptor.RequestInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -16,14 +17,19 @@ public class AppConfig implements  WebMvcConfigurer{
 	@Autowired
 	private AuthorizationInterceptor cdrAuthorizationInterceptor;
 
+	@Autowired
+	private FdxApiInteractionIdInterceptor fdxApiInteractionIdInterceptor;
+
 	/**
-	 * Added 2 interceptors to registry
-	 * 1) requestInterceptor, for service-to-service communication that doesn't require OAuth tokens.
-	 * 2) cdrAuthorizationInterceptor, for client-to-server communication that requires OAuth tokens.
+	 * Added 3 interceptors to registry
+	 * 1) fdxApiInteractionIdInterceptor, validates the mandatory x-fapi-interaction-id UUID on /fdx/v6/** paths.
+	 * 2) requestInterceptor, for service-to-service communication that doesn't require OAuth tokens.
+	 * 3) cdrAuthorizationInterceptor, for client-to-server communication that requires OAuth tokens.
 	 * @param registry
 	 */
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(fdxApiInteractionIdInterceptor).addPathPatterns("/fdx/v6/**");
 		registry.addInterceptor(requestInterceptor);
 		registry.addInterceptor(cdrAuthorizationInterceptor);
 	}

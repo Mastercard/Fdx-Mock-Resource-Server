@@ -12,6 +12,18 @@ public class JwtDecoderUtils {
 
 	private static final String ACCOUNT_ID = "account_id";
 
+	/** Returns the token's {@code sub} claim without verifying it; callers rely on the authorization interceptor. */
+	public static String getSubjectFromToken(String jwtToken) {
+		try {
+			String payload = new String(new Base64(true).decode(jwtToken.replace("Bearer ", "").split("\\.")[1]));
+			JSONObject claims = new JSONObject(payload);
+			return claims.has("sub") ? claims.getString("sub") : null;
+		} catch (Exception e) {
+			log.error("No subject found in token: {}", e.getMessage());
+			return null;
+		}
+	}
+
 	public static JSONArray getAccountIdsFromToken(String jwtToken) {
 		try {
 			jwtToken = jwtToken.replace("Bearer ", "");

@@ -1,12 +1,6 @@
 {
   "page": {
-    "nextOffset": "2",
-    "total": 3
-  },
-  "links": {
-    "next": {
-      "href": "/accounts?offSet=2&limit=10"
-    }
+    "totalElements": 3
   },
   "accounts": [
     {

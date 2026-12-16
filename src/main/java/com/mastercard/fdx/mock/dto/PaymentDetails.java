@@ -3,6 +3,7 @@ package com.mastercard.fdx.mock.dto;
 import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -10,6 +11,7 @@ import java.io.Serializable;
 @Setter
 @Getter
 @Embeddable
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PaymentDetails implements Serializable {
 
 	@Serial
